@@ -142,7 +142,7 @@
 .logo {
   display: inline-grid;
   place-items: center;
-  width: 24px;
+  min-width: 24px;
   height: 24px;
   flex: none;
 }
@@ -155,15 +155,15 @@
 .mono {
   display: inline-grid;
   place-items: center;
-  min-width: 22px;
+  min-width: 24px;
   height: 22px;
-  padding: 0 3px;
+  padding: 0 4px;
   white-space: nowrap;
   border-radius: 5px;
   background: var(--bg);
   border: 1px solid var(--line);
   font-family: var(--font-code);
-  font-size: 9.5px;
+  font-size: 11px; /* 이 아래로는 고해상도·작은 화면에서 읽히지 않는다 */
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--muted);

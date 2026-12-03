@@ -10,12 +10,15 @@
   --brand-ink: #08424f;
   --brand-tint: #e6f0f3;
   /* 전환 전/후를 나타낼 때만 쓰는 색 */
-  --add: #1a7f52;
+  --add: #177549;           /* --add-tint 위에서도 4.5:1 이상 */
   --add-tint: #e7f4ec;
   --del: #a8433f;
   --del-tint: #f7eae9;
   --warn: #8a6100;
   --warn-tint: #fbf3df;
+  --caution: #c79200;       /* 막대 그래프의 주의 구간 (글자색으로 쓰지 않는다) */
+  --on-brand: #ffffff;      /* --brand, --ink 면 위의 글자 */
+  --scrim: color-mix(in srgb, var(--ink) 45%, transparent);
 
   --font-sans: var(--font-plex-kr), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-code: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
@@ -27,9 +30,24 @@
 * { box-sizing: border-box; }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  accent-color: var(--brand);
+  scrollbar-color: var(--line-strong) transparent;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* 브라우저 기본값 대신 사이트 색으로 */
+::selection {
+  background: color-mix(in srgb, var(--brand) 22%, transparent);
+  color: var(--ink);
+}
+input, textarea { caret-color: var(--brand); }
+
+/* 본문 단락의 마지막 줄에 한 단어만 남지 않게 */
+p, dd, li { text-wrap: pretty; }
 
 body {
   margin: 0;
@@ -100,7 +118,7 @@ main:focus { outline: none; }
   padding: 8px 14px;
   border-radius: 6px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-brand);
   font-weight: 600;
 }
 .skip-link:focus { top: 12px; }
@@ -111,11 +129,5 @@ main:focus { outline: none; }
   main { padding-bottom: 64px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* 움직임 줄이기: 각 애니메이션은 자기 자리에서 prefers-reduced-motion: no-preference 안에만 둔다.
+   전역으로 0.01ms 로 꺼 버리면 상태 변화(색 전환 등)까지 사라지므로 쓰지 않는다. */

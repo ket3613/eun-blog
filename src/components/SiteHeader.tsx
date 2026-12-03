@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import LoginModal from "@/components/LoginModal";
 import s from "@/styles/site.module.css";
@@ -18,6 +18,28 @@ export default function SiteHeader() {
     const router = useRouter();
     const [showLogin, setShowLogin] = useState(false);
     const [loggedIn, setLoggedIn] = useState(false);
+    const navRef = useRef<HTMLElement>(null);
+    // 좁은 화면에서 메뉴가 가로로 넘칠 때, 더 있는 쪽 가장자리를 흐리게 해 스크롤할 수 있음을 알린다
+    const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+
+    useEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return;
+        const update = () => {
+            const max = nav.scrollWidth - nav.clientWidth;
+            const next = { start: nav.scrollLeft > 2, end: max - nav.scrollLeft > 2 };
+            setOverflow((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+        };
+        // 현재 메뉴가 가려져 있으면 보이는 곳으로 옮긴다
+        nav.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        update();
+        nav.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            nav.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, [pathname]);
 
     useEffect(() => {
         let alive = true;
@@ -50,7 +72,13 @@ export default function SiteHeader() {
                     <span className={s.brandRole}>백엔드 개발자</span>
                 </Link>
 
-                <nav className={s.nav} aria-label="주요 메뉴">
+                <nav
+                    ref={navRef}
+                    className={s.nav}
+                    aria-label="주요 메뉴"
+                    data-fade-start={overflow.start || undefined}
+                    data-fade-end={overflow.end || undefined}
+                >
                     {items.map((it) => {
                         const active = pathname.startsWith(it.href);
                         return (

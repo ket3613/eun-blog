@@ -69,7 +69,7 @@ export default function StackMap({ skills, projectIndex }: { skills: Skill[]; pr
                     aria-controls={detailId}
                     onClick={() => setSelected(active ? null : sk.skillName)}
                 >
-                    <span className={s.logo}>
+                    <span className={s.logo} aria-hidden="true">
                         {src ? (
                             <Image src={src} alt="" width={20} height={20} unoptimized />
                         ) : (
