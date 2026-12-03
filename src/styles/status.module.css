@@ -32,7 +32,7 @@
 .btnPrimary {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .btnPrimary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
 

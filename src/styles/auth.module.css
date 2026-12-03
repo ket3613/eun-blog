@@ -11,7 +11,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(23, 33, 43, 0.45);
+  background: var(--scrim);
 }
 
 .card {
@@ -22,7 +22,7 @@
   border-radius: 12px;
   background: var(--surface);
 }
-.overlay .card { box-shadow: 0 18px 50px rgba(23, 33, 43, 0.22); }
+.overlay .card { box-shadow: 0 18px 50px color-mix(in srgb, var(--ink) 22%, transparent); }
 
 .head {
   display: flex;
@@ -89,7 +89,7 @@
   border: 0;
   border-radius: 6px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-weight: 600;
   cursor: pointer;
 }

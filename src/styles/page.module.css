@@ -64,7 +64,8 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--ink);
-  white-space: nowrap;
+  /* 한 줄에 다 들어가지 않는 긴 태그만 줄바꿈한다 (320px 화면에서 가로 스크롤 방지) */
+  max-width: 100%;
 }
 
 /* 흰 면 위에 줄 단위로 나열하는 목록 */

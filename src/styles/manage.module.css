@@ -99,7 +99,7 @@
 .btnPrimary {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .btnPrimary:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
 .btnDanger { color: var(--del); border-color: color-mix(in srgb, var(--del) 40%, var(--line)); }

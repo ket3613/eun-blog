@@ -111,7 +111,16 @@
     scrollbar-width: none;
   }
   .nav::-webkit-scrollbar { display: none; }
-  .navLink { min-height: 42px; }
+  .nav[data-fade-end] {
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .nav[data-fade-start] {
+    mask-image: linear-gradient(to right, transparent, #000 40px);
+  }
+  .nav[data-fade-start][data-fade-end] {
+    mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+  }
+  .navLink { min-height: 44px; }
 }
 
 /* 관리 메뉴가 현재 위치일 때 (선언 순서상 .adminLink 뒤에 둔다) */

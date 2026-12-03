@@ -68,7 +68,7 @@
   padding: 9px 16px;
   border-radius: 6px;
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 15px;
   font-weight: 500;
   transition: background 0.15s;
@@ -286,6 +286,8 @@
     border-left: 0;
     border-bottom: 1px solid var(--line);
   }
+  /* 칸 수가 홀수면 마지막 칸이 혼자 반만 차지하지 않게 */
+  .fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .def,
   .jobItem,
   .skillRow { grid-template-columns: minmax(0, 1fr); }
@@ -293,6 +295,8 @@
 
 @media (max-width: 640px) {
   .bio { font-size: 16px; }
+  /* 좁은 칸에서는 '+50,900 / −33,100' 같은 값이 공백에서 줄바꿈되도록 */
+  .factValue { font-size: 19px; white-space: normal; }
   .creds li { flex-direction: column; }
   .credSub { display: block; margin-left: 0; }
 }

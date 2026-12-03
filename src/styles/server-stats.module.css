@@ -97,10 +97,10 @@
 .barFill {
   height: 100%;
   border-radius: 3px;
-  transition: width 0.4s ease;
+  transition: width 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .green { background: var(--add); }
-.yellow { background: #c79200; }
+.yellow { background: var(--caution); }
 .red { background: var(--del); }
 
 .sub {
