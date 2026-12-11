@@ -30,7 +30,7 @@
 
 ## 기술 스택
 
-- **프레임워크**: Next.js 15 (App Router), React 19, TypeScript
+- **프레임워크**: Next.js 16 (App Router), React 19, TypeScript
 - **스타일**: CSS Modules (`src/styles/*.module.css`), 색상·글꼴 토큰은 `src/app/globals.css`
 - **글꼴**: IBM Plex Sans KR, IBM Plex Mono (`next/font` 로 빌드 시 내려받아 자체 호스팅)
 - **인증**: `jose` 로 만든 JWT(HS256)를 httpOnly 쿠키에 저장
@@ -61,7 +61,7 @@
 1. 로그인 폼 → `POST /api/login` (`{ user, pass }`)
 2. Next.js 서버가 `POST {API_BASE}/api/users/login` 으로 아이디·비밀번호 확인 (`X-Admin-Token` 포함)
 3. 성공하면 JWT(유효기간 1시간)를 만들어 `session` 쿠키에 저장 (`httpOnly`, `sameSite=strict`, 운영 환경에서는 `secure`)
-4. `src/middleware.ts` 가 `/manage/**` 요청마다 토큰을 검사하고, 없거나 잘못됐으면 `/login` 으로 보냅니다.
+4. `src/proxy.ts`(Next.js 16 에서 middleware 의 새 이름)가 `/manage/**` 요청마다 토큰을 검사하고, 없거나 잘못됐으면 `/login` 으로 보냅니다. 이미 로그인한 상태로 `/login` 에 오면 `/manage` 로 보냅니다.
 5. `GET /api/session` 으로 로그인 상태를 확인하고, `POST /api/logout` 으로 쿠키를 지웁니다.
 
 ---
@@ -106,7 +106,7 @@ src/
 │   ├── auth.ts / adminAuth.ts      # JWT 세션, 관리자 확인
 │   └── server/                     # rate limit, 입력 검증, 백엔드 프록시
 ├── styles/                         # 페이지별 CSS Module (page.module.css 는 공용 뼈대)
-└── middleware.ts                   # /manage 접근 보호
+└── proxy.ts                        # /manage 접근 보호
 ```
 
 ---

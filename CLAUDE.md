@@ -1,6 +1,6 @@
 # eun-blog
 
-개인 포트폴리오 사이트. Next.js 15 (App Router) + React 19 + TypeScript, CSS Modules.
+개인 포트폴리오 사이트. Next.js 16 (App Router) + React 19 + TypeScript, CSS Modules.
 데이터는 별도 Spring 백엔드(`ket3613/eun-api-server`, `https://api.taeklab.cc`)에서 가져온다.
 
 ## 명령어
@@ -15,7 +15,7 @@
 - `src/app/api/` — Route Handler. 관리 API(`/api/manage/**`)는 세션 확인 후 백엔드로 프록시
 - `src/lib/backend.ts` — 백엔드 공개 API 조회 함수 (fetch 는 여기로 모은다)
 - `src/lib/server/` — 서버 전용: rate limit, 입력 검증, 백엔드 프록시 헬퍼
-- `src/lib/auth.ts` — JWT(jose, HS256) 세션 토큰. `src/middleware.ts` 가 `/manage` 보호
+- `src/lib/auth.ts` — JWT(jose, HS256) 세션 토큰. `src/proxy.ts`(Next 16 의 middleware) 가 `/manage` 보호
 - `src/lib/format.ts` — 기간 계산, 줄바꿈·쉼표 분리, 링크 검증
 - `src/styles/*.module.css` — 페이지별 스타일(`page.module.css` 는 공용 뼈대), 색상·글꼴 토큰은 `src/app/globals.css` 의 `:root`
 

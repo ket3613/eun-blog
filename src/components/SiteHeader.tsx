@@ -59,6 +59,8 @@ export default function SiteHeader() {
     async function handleLogout() {
         await fetch("/api/logout", { method: "POST" }).catch(() => undefined);
         setLoggedIn(false);
+        // 관리 화면이 라우터 캐시에 남지 않도록 전체 이동
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/";
     }
 
@@ -119,6 +121,7 @@ export default function SiteHeader() {
                     onClose={() => setShowLogin(false)}
                     onSuccess={() => {
                         // 라우터 캐시를 거치지 않도록 전체 이동 (로그인 페이지와 같은 이유)
+                        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                         window.location.assign("/manage");
                     }}
                 />

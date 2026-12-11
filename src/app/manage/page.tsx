@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ManagePage() {
-    // middleware 에서 1차로 막지만, 페이지에서도 한 번 더 확인 (심층 방어)
+    // proxy 에서 1차로 막지만, 페이지에서도 한 번 더 확인 (심층 방어)
     if (!(await requireAuth())) redirect("/login");
 
     let projects: Project[] = [];
