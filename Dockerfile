@@ -47,6 +47,14 @@ RUN npm run build
 FROM node:24.24.0-slim AS runner
 WORKDIR /app
 
+# OS 보안 패치를 적용하고, 실행에 필요 없는 npm·corepack·yarn 을 지운다
+# (npm 안에 들어 있는 tar·glob 등이 취약점 스캔에 잡히기 때문. 앱은 node server.js 로만 실행)
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 # 런타임 모드 설정
 ENV NODE_ENV=production
 ENV PORT=8082
