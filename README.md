@@ -100,13 +100,13 @@ src/
 │   └── StatusMessage.tsx           # 로딩·오류·404 공용
 ├── lib/
 │   ├── config.ts                   # API_BASE 설정
-│   ├── backend.ts                  # 백엔드 공개 API 조회 함수
+│   ├── backend.ts                  # 백엔드 호출 공통 함수 (서버·브라우저 공용)
 │   ├── format.ts                   # 기간 계산, 줄바꿈·쉼표 분리, 링크 검증
 │   ├── dataType.ts                 # Profile, Project, Achievement, Troubleshooting 등 타입
 │   ├── auth.ts / adminAuth.ts      # JWT 세션, 관리자 확인
-│   └── server/                     # rate limit, 입력 검증, 백엔드 프록시
+│   └── server/                     # data.ts('use cache' 조회), rate limit, 입력 검증, 백엔드 프록시
 ├── styles/                         # 페이지별 CSS Module (page.module.css 는 공용 뼈대)
-└── proxy.ts                        # /manage 접근 보호
+└── proxy.ts                        # 페이지마다 CSP nonce, /manage 접근 보호
 ```
 
 ---
@@ -217,7 +217,9 @@ docker compose up -d
 ## 보안 설정
 
 - `next.config.ts` 에서 모든 응답에 보안 헤더를 붙입니다:
-  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`
-- CSP는 자기 도메인, 백엔드 API, Google Fonts, Cloudflare Insights만 허용합니다.
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`
+- `Content-Security-Policy` 는 `src/proxy.ts` 가 페이지 요청마다 새 nonce 로 만듭니다. `script-src` 에 `'unsafe-inline'` 이 없고,
+  Next.js 가 자기 스크립트에 nonce 를 자동으로 붙입니다. 자기 도메인, 백엔드 API, Cloudflare Insights 만 허용합니다.
+- 그래서 페이지 본문은 요청 때 렌더링하고(`await connection()`), 백엔드 데이터는 `'use cache'` 로 캐시합니다 (`src/lib/server/data.ts`).
 - 관리자 API는 세션 검증 후에만 백엔드로 전달하며, 프로젝트 `id` 는 숫자인지 확인해 경로 조작을 막습니다.
 - 프로필의 외부 링크는 `http(s)` 만, 이메일은 형식을 검사한 뒤에만 링크로 만듭니다.

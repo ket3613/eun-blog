@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import SideProjectCards from "@/components/SideProjectCards";
-import { getSideProjects } from "@/lib/backend";
+import { getSideProjects } from "@/lib/server/data";
 import type { Project } from "@/lib/dataType";
 import c from "@/styles/page.module.css";
-
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
     title: "사이드 프로젝트",
@@ -12,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SideProjectsPage() {
+    await connection(); // 요청 때 렌더링 (CSP nonce). 데이터는 'use cache' 로 캐시된다
     let projects: Project[] = [];
     let failed = false;
     try {

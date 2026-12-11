@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
 import "@/app/globals.css";
@@ -51,7 +53,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     {children}
                 </main>
                 <SiteFooter />
+                <Suspense fallback={null}>
+                    <RequestTimeMarker />
+                </Suspense>
             </body>
         </html>
     );
+}
+
+/**
+ * 모든 페이지에 요청 때 렌더링되는 부분을 하나 둔다. 이 부분과 함께 Next.js 스크립트가 요청마다 만들어져
+ * proxy.ts 가 만든 CSP nonce 가 붙는다 (미리 만든 정적 HTML 만 있는 페이지는 nonce 를 받을 수 없다).
+ */
+async function RequestTimeMarker() {
+    await connection();
+    return null;
 }
