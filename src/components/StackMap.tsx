@@ -88,9 +88,10 @@ export default function StackMap({ skills, projectIndex }: { skills: Skill[]; pr
     /** 사용한 프로젝트의 종류(회사/개인)로 문구를 정한다. 프로젝트를 못 찾으면 숙련도 값을 쓴다 */
     function usageLabel(sk: Skill): string {
         const kinds = new Set(usedIn.map((name) => projectIndex[name]?.kind).filter(Boolean));
-        if (kinds.has("WORK") && kinds.has("PERSONAL")) return "회사·개인 프로젝트에서 사용";
+        const personal = kinds.has("PERSONAL") || kinds.has("SIDE");
+        if (kinds.has("WORK") && personal) return "회사·개인 프로젝트에서 사용";
         if (kinds.has("WORK")) return "회사 프로젝트에서 사용";
-        if (kinds.has("PERSONAL")) return "개인 프로젝트에서 사용";
+        if (personal) return "개인 프로젝트에서 사용";
         if (sk.level === "사이드") return "개인 프로젝트에서 사용";
         if (sk.level === "실무") return "회사 프로젝트에서 사용";
         return "사용 경험";

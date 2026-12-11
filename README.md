@@ -16,10 +16,11 @@
 | 프로필 | `/profile` | 한 줄 소개, 운영 중에 올린 버전 기록(이전 → 이후), 누적 수치, 핵심 역량, 주요 프로젝트, 경력(근무 기간 자동 계산), 기술 스택, 자격·수상·학력 |
 | 기술 지도 | `/stack` | 써 본 언어·라이브러리를 Front → Backend → 인프라, Log 칸에 공식 로고와 함께 배치하고 흐르는 선으로 연결. 기술을 누르면 사용한 프로젝트 표시 |
 | 프로젝트 | `/projects` | 회사별·개인 프로젝트를 한 줄씩 나열. 항목을 누르면 상세로 이동 |
+| 사이드 프로젝트 | `/side-projects` | `kind = SIDE` 인 프로젝트를 대표 이미지 카드로 나열 (상태 배지, 기술, 기간, GitHub·사이트 링크). 카드를 누르면 `/side-projects/{id}` 상세 (프로젝트 상세와 같은 화면에 이미지 추가). `/projects/{id}` 로 들어오면 이쪽으로 보낸다 |
 | 프로젝트 상세 | `/projects/{id}` | 개요, 수치, 기술, 한 일(배경 → 해결 → 판단 → 결과), 관련 트러블슈팅, 첨부 PDF |
 | 트러블슈팅 | `/troubleshooting` | 증상 → 원인 → 조치 → 배운 점 순서의 문제 해결 기록 |
 | 서버 현황 | `/server-stats` | 홈 서버의 상태(온라인 여부, 가동 시간, CPU 사용률·온도, 메모리, 디스크). 30초마다 자동 새로고침. Grafana·Jenkins 링크 |
-| 프로젝트 관리 | `/manage` | 로그인 필요. 프로젝트 기본 정보·기술 스택 생성·수정·삭제, PDF 업로드 |
+| 프로젝트 관리 | `/manage` | 로그인 필요. 프로젝트 기본 정보(구분·진행 상태·기간·주소 포함)·기술 스택 생성·수정·삭제, 대표 이미지·PDF 업로드 |
 
 - `/` 는 `/profile` 로, `/images` 는 `/manage` 로 리다이렉트됩니다.
 - 상단 메뉴의 "관리자 로그인"을 누르면 로그인 모달이 뜹니다.
@@ -75,7 +76,9 @@ src/
 │   ├── page.tsx                    # / → /profile 리다이렉트
 │   ├── profile/page.tsx            # 프로필
 │   ├── projects/page.tsx           # 프로젝트 목록
-│   ├── projects/[id]/page.tsx      # 프로젝트 상세
+│   ├── projects/[id]/page.tsx      # 프로젝트 상세 (사이드 프로젝트면 /side-projects/{id} 로 이동)
+│   ├── side-projects/page.tsx      # 사이드 프로젝트 카드 목록
+│   ├── side-projects/[id]/page.tsx # 사이드 프로젝트 상세 (ProjectDetail 공용)
 │   ├── stack/page.tsx              # 기술 지도
 │   ├── troubleshooting/page.tsx    # 트러블슈팅
 │   ├── server-stats/page.tsx       # 서버 현황 (30초 폴링 클라이언트 컴포넌트)
@@ -116,14 +119,16 @@ src/
 | --- | --- | --- | --- |
 | GET | `/api/users/getUser?userName=...` | Next.js 서버 | 프로필(역량·수치·경력·기술·자격·버전 전환) 조회 |
 | POST | `/api/users/login` | Next.js 서버 | 로그인 확인 |
-| GET | `/api/projects/getProjects` | Next.js 서버 | 프로젝트 목록 (기술·수치·한 일 포함) |
+| GET | `/api/projects/getProjects` | Next.js 서버 | 프로젝트 목록 (기술·수치·한 일, 구분·진행 상태·대표 이미지 주소 포함) |
 | GET | `/api/projects/{id}` | Next.js 서버 | 프로젝트 상세 (관련 트러블슈팅 포함) |
 | GET | `/api/troubleshooting` | Next.js 서버 | 트러블슈팅 전체 |
 | GET | `/api/projects/{id}/pdf` | 브라우저 | 첨부 PDF 다운로드 |
+| GET | `/api/projects/{id}/image?v=...` | 브라우저 | 사이드 프로젝트 대표 이미지 (CSP `img-src` 에 API 주소 포함) |
 | POST | `/api/projects` | Next.js 서버 (관리자) | 프로젝트 생성 |
 | PUT | `/api/projects/{id}` | Next.js 서버 (관리자) | 프로젝트 수정 |
 | DELETE | `/api/projects/{id}` | Next.js 서버 (관리자) | 프로젝트 삭제 |
 | POST | `/api/projects/{id}/pdf` | Next.js 서버 (관리자) | PDF 업로드 |
+| POST, DELETE | `/api/projects/{id}/image` | Next.js 서버 (관리자) | 대표 이미지 업로드(PNG·JPEG·WebP, 5MB)·삭제 |
 | GET | `/api/server-stats` | 브라우저 | 서버 상태 |
 
 응답은 모두 `{ success: boolean, data: T, error: string }` 형식입니다.

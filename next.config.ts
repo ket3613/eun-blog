@@ -10,7 +10,8 @@ const csp = [
     `connect-src 'self' ${API_BASE} https://cloudflareinsights.com`,
     `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // 사이드 프로젝트 대표 이미지는 API 서버(/api/projects/{id}/image)에서 받는다
+    `img-src 'self' data: blob: ${API_BASE}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

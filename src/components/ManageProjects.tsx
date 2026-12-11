@@ -2,20 +2,37 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { projectImageSrc } from "@/lib/backend";
 import type { Project } from "@/lib/dataType";
+import { statusLabel } from "@/lib/format";
 import s from "@/styles/manage.module.css";
 
 interface Props {
     initialProjects: Project[];
 }
 
+type Kind = NonNullable<Project["kind"]>;
+
+const KIND_OPTIONS: { value: Kind; label: string }[] = [
+    { value: "WORK", label: "회사 프로젝트" },
+    { value: "PERSONAL", label: "개인 프로젝트" },
+    { value: "SIDE", label: "사이드 프로젝트" },
+];
+const KIND_LABEL: Record<string, string> = Object.fromEntries(KIND_OPTIONS.map((k) => [k.value, k.label]));
+const STATUS_VALUES = ["IN_PROGRESS", "RUNNING", "DONE", "PAUSED"] as const;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 const EMPTY_FORM = {
     name: "",
+    kind: "SIDE" as Kind,
+    status: "",
+    period: "",
     summary: "",
     description: "",
     myRole: "",
     year: "",
-    image: "",
+    url: "",
+    repoUrl: "",
     stackText: "",
 };
 
@@ -45,25 +62,42 @@ export default function ManageProjects({ initialProjects }: Props) {
     const [busy, setBusy] = useState(false);
     const [msg, setMsg] = useState<string | null>(null);
     const [pdfFile, setPdfFile] = useState<File | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [removeImage, setRemoveImage] = useState(false);
+    // 수정 중인 프로젝트의 현재 대표 이미지 (미리보기)
+    const [currentImage, setCurrentImage] = useState<string | null>(null);
+    const [fileKey, setFileKey] = useState(0); // 파일 입력칸 초기화용
 
     function resetForm() {
         setForm(EMPTY_FORM);
         setEditingId(null);
         setPdfFile(null);
+        setImageFile(null);
+        setRemoveImage(false);
+        setCurrentImage(null);
+        setFileKey((k) => k + 1);
     }
 
     function startEdit(p: Project) {
         setEditingId(p.id);
         setForm({
             name: p.name ?? "",
+            kind: p.kind ?? "PERSONAL",
+            status: p.status ?? "",
+            period: p.period ?? "",
             summary: p.summary ?? "",
             description: p.description ?? "",
             myRole: p.myRole ?? "",
             year: p.year ?? "",
-            image: p.image ?? "",
+            url: p.url ?? "",
+            repoUrl: p.repoUrl ?? "",
             stackText: stackToText(p.stack),
         });
         setPdfFile(null);
+        setImageFile(null);
+        setRemoveImage(false);
+        setCurrentImage(projectImageSrc(p));
+        setFileKey((k) => k + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -74,11 +108,15 @@ export default function ManageProjects({ initialProjects }: Props) {
         try {
             const payload = {
                 name: form.name,
+                kind: form.kind,
+                status: form.status,
+                period: form.period,
                 summary: form.summary,
                 description: form.description,
                 myRole: form.myRole,
                 year: form.year,
-                image: form.image,
+                url: form.url,
+                repoUrl: form.repoUrl,
                 stack: parseStack(form.stackText),
             };
 
@@ -110,6 +148,20 @@ export default function ManageProjects({ initialProjects }: Props) {
                     const upJson = await up.json().catch(() => ({}));
                     throw new Error(`PDF 업로드 실패 (${up.status})${upJson?.error ? `: ${upJson.error}` : ""}`);
                 }
+            }
+
+            // 대표 이미지: 새 파일이 있으면 올리고, 삭제를 골랐으면 지운다
+            if (imageFile && projectId != null) {
+                const fd = new FormData();
+                fd.append("file", imageFile);
+                const up = await fetch(`/api/manage/projects/${projectId}/image`, { method: "POST", body: fd });
+                if (!up.ok) {
+                    const upJson = await up.json().catch(() => ({}));
+                    throw new Error(`이미지 업로드 실패 (${up.status})${upJson?.error ? `: ${upJson.error}` : ""}`);
+                }
+            } else if (removeImage && projectId != null) {
+                const del = await fetch(`/api/manage/projects/${projectId}/image`, { method: "DELETE" });
+                if (!del.ok) throw new Error(`이미지 삭제 실패 (${del.status})`);
             }
 
             setMsg(editingId ? "수정되었습니다." : "등록되었습니다.");
@@ -144,7 +196,8 @@ export default function ManageProjects({ initialProjects }: Props) {
             <header className={s.head}>
                 <h1 className={s.title}>프로젝트 관리</h1>
                 <p className={s.sub}>
-                    프로젝트의 기본 정보와 기술 스택을 등록·수정·삭제하고 PDF를 첨부합니다.
+                    프로젝트의 기본 정보와 기술 스택을 등록·수정·삭제하고 대표 이미지와 PDF를 첨부합니다.
+                    구분을 사이드 프로젝트로 두면 사이드 프로젝트 메뉴에 카드로 나옵니다.
                     한 일, 수치, 트러블슈팅은 DB에서 직접 관리합니다.
                 </p>
             </header>
@@ -165,6 +218,38 @@ export default function ManageProjects({ initialProjects }: Props) {
                     </label>
                 </div>
 
+                <div className={s.grid}>
+                    <label className={s.field}>
+                        <span>구분</span>
+                        <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as Kind })}>
+                            {KIND_OPTIONS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+                        </select>
+                    </label>
+                    <label className={s.field}>
+                        <span>진행 상태</span>
+                        <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
+                            <option value="">없음</option>
+                            {STATUS_VALUES.map((v) => <option key={v} value={v}>{statusLabel(v)}</option>)}
+                        </select>
+                    </label>
+                </div>
+
+                <label className={s.field}>
+                    <span>기간</span>
+                    <input value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} placeholder="2025-03 ~ 진행 중" />
+                </label>
+
+                <div className={s.grid}>
+                    <label className={s.field}>
+                        <span>사이트 주소</span>
+                        <input type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://" />
+                    </label>
+                    <label className={s.field}>
+                        <span>GitHub 주소</span>
+                        <input type="url" value={form.repoUrl} onChange={(e) => setForm({ ...form, repoUrl: e.target.value })} placeholder="https://github.com/" />
+                    </label>
+                </div>
+
                 <label className={s.field}>
                     <span>요약</span>
                     <input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
@@ -180,10 +265,36 @@ export default function ManageProjects({ initialProjects }: Props) {
                     <textarea rows={2} value={form.myRole} onChange={(e) => setForm({ ...form, myRole: e.target.value })} placeholder="REST API 설계, 배포 자동화 등" />
                 </label>
 
-                <label className={s.field}>
-                    <span>이미지 경로</span>
-                    <input value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="/SpringBoot.svg" />
-                </label>
+                <div className={s.field}>
+                    <label htmlFor="project-image">대표 이미지 (PNG, JPEG, WebP, 최대 5MB, 16:9 권장)</label>
+                    {currentImage && !removeImage && !imageFile && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className={s.imagePreview} src={currentImage} alt="현재 대표 이미지" />
+                    )}
+                    <input
+                        key={`image-${fileKey}`}
+                        id="project-image"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => {
+                            const f = e.target.files?.[0] ?? null;
+                            if (f && f.size > MAX_IMAGE_BYTES) {
+                                setMsg("이미지는 최대 5MB까지 올릴 수 있습니다.");
+                                e.target.value = "";
+                                setImageFile(null);
+                                return;
+                            }
+                            setImageFile(f);
+                            if (f) setRemoveImage(false);
+                        }}
+                    />
+                    {currentImage && !imageFile && (
+                        <label className={s.check}>
+                            <input type="checkbox" checked={removeImage} onChange={(e) => setRemoveImage(e.target.checked)} />
+                            현재 이미지 삭제
+                        </label>
+                    )}
+                </div>
 
                 <label className={s.field}>
                     <span>기술 스택 (한 줄에 하나, 형식: 이름:카테고리번호)</span>
@@ -199,6 +310,7 @@ export default function ManageProjects({ initialProjects }: Props) {
                 <label className={s.field}>
                     <span>PDF 첨부 (선택)</span>
                     <input
+                        key={`pdf-${fileKey}`}
                         type="file"
                         accept="application/pdf"
                         onChange={(e) => {
@@ -235,9 +347,11 @@ export default function ManageProjects({ initialProjects }: Props) {
                             <div className={s.rowName}>
                                 {p.name}
                                 {p.pdfName && <span className={s.pdfBadge}>PDF 첨부됨</span>}
+                                {p.imageUrl && <span className={s.pdfBadge}>이미지 있음</span>}
                             </div>
                             <div className={s.rowMeta}>
-                                {p.period ?? p.year ?? "기간 미입력"}, 기술 {p.stack?.length ?? 0}개
+                                {KIND_LABEL[p.kind ?? ""] ?? "구분 없음"}
+                                {statusLabel(p.status) ? ` (${statusLabel(p.status)})` : ""}, {p.period ?? p.year ?? "기간 미입력"}, 기술 {p.stack?.length ?? 0}개
                             </div>
                         </div>
                         <div className={s.rowActions}>

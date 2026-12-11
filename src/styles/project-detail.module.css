@@ -141,3 +141,16 @@
   .story > div { padding: 12px 18px; }
   .workHead, .workSummary { padding-left: 18px; padding-right: 18px; }
 }
+
+/* 사이드 프로젝트 대표 이미지 */
+.hero {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  object-fit: cover;
+  object-position: top center;
+}

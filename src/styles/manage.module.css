@@ -49,13 +49,15 @@
   display: block;
   margin-bottom: 16px;
 }
-.field > span {
+.field > span,
+.field > label:first-child {
   display: block;
   margin-bottom: 4px;
   font-size: 14px;
   font-weight: 600;
 }
-.field input:not([type="file"]),
+.field input:not([type="file"]):not([type="checkbox"]),
+.field select,
 .field textarea {
   width: 100%;
   padding: 9px 12px;
@@ -66,12 +68,32 @@
 }
 .field textarea { resize: vertical; }
 .field input:focus-visible,
+.field select:focus-visible,
 .field textarea:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 0;
   border-color: var(--brand);
 }
 .field input[type="file"] { font-size: 14px; }
+
+/* 대표 이미지 미리보기 */
+.imagePreview {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  object-fit: cover;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+}
 
 .hint {
   display: block;
