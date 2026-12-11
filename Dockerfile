@@ -1,7 +1,7 @@
 ##############################
 # 1) deps stage: 의존성 설치
 ##############################
-FROM node:24.11.1 AS deps
+FROM node:24.24.0 AS deps
 WORKDIR /app
 
 # package.json만 먼저 복사 → node_modules 캐시 활용
@@ -16,7 +16,7 @@ RUN npm ci --include=dev
 ##############################
 # 2) builder stage: Next.js build
 ##############################
-FROM node:24.11.1 AS builder
+FROM node:24.24.0 AS builder
 WORKDIR /app
 
 # deps 단계에서 설치한 node_modules 복사
@@ -43,8 +43,17 @@ RUN npm run build
 ##############################
 # 3) runtime stage: 실제 배포
 ##############################
-FROM node:24.11.1 AS runner
+# 실행 단계는 slim 이미지: git·ImageMagick·개발용 라이브러리가 빠져 취약점 스캔(Grype) 대상이 크게 준다
+FROM node:24.24.0-slim AS runner
 WORKDIR /app
+
+# OS 보안 패치를 적용하고, 실행에 필요 없는 npm·corepack·yarn 을 지운다
+# (npm 안에 들어 있는 tar·glob 등이 취약점 스캔에 잡히기 때문. 앱은 node server.js 로만 실행)
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 # 런타임 모드 설정
 ENV NODE_ENV=production
