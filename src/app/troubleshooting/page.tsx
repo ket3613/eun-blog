@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import TroubleList from "@/components/TroubleList";
+import SectionAside from "@/components/SectionAside";
+import TroubleList, { troubleAnchor } from "@/components/TroubleList";
 import { getTroubleshooting } from "@/lib/server/data";
 import type { Troubleshooting } from "@/lib/dataType";
 import c from "@/styles/page.module.css";
@@ -45,20 +46,24 @@ export default async function TroubleshootingPage() {
 
             {detailed.length > 0 && (
                 <section className={c.section} aria-labelledby="ts-detailed">
-                    <div>
-                        <h2 id="ts-detailed" className={c.sectionTitle}>원인 추적 기록</h2>
-                        <p className={c.sectionNote}>원인을 좁혀 간 과정과 배운 점까지 정리한 {detailed.length}건</p>
-                    </div>
+                    <SectionAside
+                        titleId="ts-detailed"
+                        title="원인 추적 기록"
+                        note={`원인을 좁혀 간 과정과 배운 점까지 정리한 ${detailed.length}건`}
+                        toc={detailed.map((t) => ({ id: troubleAnchor(t.id), label: t.title }))}
+                    />
                     <TroubleList items={detailed} showProject />
                 </section>
             )}
 
             {brief.length > 0 && (
                 <section className={c.section} aria-labelledby="ts-brief">
-                    <div>
-                        <h2 id="ts-brief" className={c.sectionTitle}>짧은 조치 기록</h2>
-                        <p className={c.sectionNote}>홈 서버를 구축하면서 만난 문제와 조치 {brief.length}건</p>
-                    </div>
+                    <SectionAside
+                        titleId="ts-brief"
+                        title="짧은 조치 기록"
+                        note={`홈 서버를 구축하면서 만난 문제와 조치 ${brief.length}건`}
+                        toc={brief.map((t) => ({ id: troubleAnchor(t.id), label: t.title }))}
+                    />
                     <TroubleList items={brief} showProject />
                 </section>
             )}

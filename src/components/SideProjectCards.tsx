@@ -5,11 +5,6 @@ import type { Project } from "@/lib/dataType";
 import { safeHref } from "@/lib/format";
 import s from "@/styles/side-projects.module.css";
 
-/** 이미지가 없을 때 썸네일 자리에 넣는 첫 글자 */
-function initial(name: string): string {
-    return Array.from(name.replace(/^[^\p{L}\p{N}]+/u, ""))[0]?.toUpperCase() ?? "";
-}
-
 /** 사이드 프로젝트 카드 목록. 카드 전체가 상세로 가는 링크이고, GitHub·사이트 링크는 따로 둔다 */
 export default function SideProjectCards({ projects }: { projects: Project[] }) {
     return (
@@ -26,7 +21,7 @@ export default function SideProjectCards({ projects }: { projects: Project[] }) 
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={image} alt="" loading="lazy" decoding="async" />
                             ) : (
-                                <span className={s.thumbEmpty} aria-hidden="true">{initial(p.name)}</span>
+                                <span className={s.thumbEmpty} aria-hidden="true" />
                             )}
                         </div>
                         <div className={s.body}>

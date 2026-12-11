@@ -2,21 +2,19 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import LoginModal from "@/components/LoginModal";
 import s from "@/styles/site.module.css";
 
+// 서버 현황은 방문자가 이력서를 읽는 흐름과 떨어져 있어 하단 영역 링크로만 둔다
 const items = [
     { href: "/profile", label: "프로필" },
     { href: "/stack", label: "기술 지도" },
     { href: "/projects", label: "프로젝트" },
-    { href: "/side-projects", label: "사이드 프로젝트" },
+    { href: "/side-projects", label: "사이드 프로젝트", short: "사이드" },
     { href: "/troubleshooting", label: "트러블슈팅" },
-    { href: "/server-stats", label: "서버 현황" },
 ];
 
 export default function SiteHeader() {
     const pathname = usePathname();
-    const [showLogin, setShowLogin] = useState(false);
     const [loggedIn, setLoggedIn] = useState(false);
     const navRef = useRef<HTMLElement>(null);
     // 좁은 화면에서 메뉴가 가로로 넘칠 때, 더 있는 쪽 가장자리를 흐리게 해 스크롤할 수 있음을 알린다
@@ -49,12 +47,6 @@ export default function SiteHeader() {
             .catch(() => alive && setLoggedIn(false));
         return () => { alive = false; };
     }, [pathname]);
-
-    function handleManageClick(e: React.MouseEvent) {
-        if (loggedIn) return; // 로그인 상태면 링크 그대로 이동
-        e.preventDefault();
-        setShowLogin(true);
-    }
 
     async function handleLogout() {
         await fetch("/api/logout", { method: "POST" }).catch(() => undefined);
@@ -90,42 +82,34 @@ export default function SiteHeader() {
                                 aria-current={active ? "page" : undefined}
                                 className={`${s.navLink} ${active ? s.navActive : ""}`}
                             >
-                                {it.label}
+                                {it.short ? (
+                                    <>
+                                        <span className={s.labelLong}>{it.label}</span>
+                                        <span className={s.labelShort} aria-hidden="true">{it.short}</span>
+                                    </>
+                                ) : it.label}
                             </Link>
                         );
                     })}
                 </nav>
 
-                <div className={s.admin}>
-                    <Link
-                        href="/manage"
-                        // 로그아웃 상태에서 미리 가져오면 /login 리다이렉트가 라우터 캐시에 남아
-                        // 로그인 직후에도 로그인 화면으로 돌아가므로 미리 가져오지 않는다
-                        prefetch={false}
-                        onClick={handleManageClick}
-                        aria-current={onManage ? "page" : undefined}
-                        className={`${s.adminLink} ${onManage ? s.navActive : ""}`}
-                    >
-                        {loggedIn ? "프로젝트 관리" : "관리자 로그인"}
-                    </Link>
-                    {loggedIn && (
+                {/* 방문자에게는 관리 메뉴를 보이지 않는다. 로그인은 하단 영역의 '관리자' 링크(/login)로 한다 */}
+                {loggedIn && (
+                    <div className={s.admin}>
+                        <Link
+                            href="/manage"
+                            prefetch={false}
+                            aria-current={onManage ? "page" : undefined}
+                            className={`${s.adminLink} ${onManage ? s.navActive : ""}`}
+                        >
+                            프로젝트 관리
+                        </Link>
                         <button type="button" onClick={handleLogout} className={s.adminLink}>
                             로그아웃
                         </button>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
-
-            {showLogin && (
-                <LoginModal
-                    onClose={() => setShowLogin(false)}
-                    onSuccess={() => {
-                        // 라우터 캐시를 거치지 않도록 전체 이동 (로그인 페이지와 같은 이유)
-                        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-                        window.location.assign("/manage");
-                    }}
-                />
-            )}
         </header>
     );
 }

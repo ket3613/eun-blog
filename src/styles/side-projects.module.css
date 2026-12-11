@@ -1,7 +1,8 @@
 /* 사이드 프로젝트 카드 목록 (/side-projects) */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 2열: 카드가 몇 개 안 될 때 한쪽이 비어 보이지 않고, 썸네일도 크게 보인다 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
   padding-bottom: 56px;
 }
@@ -22,7 +23,7 @@
   .card:hover { transform: translateY(-2px); }
 }
 
-/* 16:9 썸네일. 이미지가 없으면 첫 글자 */
+/* 16:9 썸네일. 이미지가 없으면 옅은 격자 (제목은 바로 아래에 있으므로 되풀이하지 않는다) */
 .thumb {
   aspect-ratio: 16 / 9;
   border-bottom: 1px solid var(--line);
@@ -36,12 +37,12 @@
   object-position: top center;
 }
 .thumbEmpty {
-  display: grid;
-  place-items: center;
+  display: block;
   height: 100%;
-  font-size: 44px;
-  font-weight: 600;
-  color: var(--brand);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .body {
@@ -139,9 +140,6 @@
 .statusPaused { background: var(--del-tint); color: var(--del); }
 .statusActive { background: var(--brand-tint); color: var(--brand-ink); }
 
-@media (max-width: 960px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 600px) {
   .grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }

@@ -1,11 +1,15 @@
 import Link from "next/link";
 import StatusBadge from "@/components/StatusBadge";
-import TroubleList from "@/components/TroubleList";
+import SectionAside from "@/components/SectionAside";
+import TroubleList, { troubleAnchor } from "@/components/TroubleList";
 import { projectImageSrc, projectPdfUrl } from "@/lib/backend";
 import type { Project, Stack } from "@/lib/dataType";
 import { lines, safeHref, statusLabel } from "@/lib/format";
 import s from "@/styles/project-detail.module.css";
 import c from "@/styles/page.module.css";
+
+/** 목차(SectionAside)에서 가리키는 '한 일' 항목 id */
+const workAnchor = (id: number) => `work-${id}`;
 
 function groupStack(stack: Stack[]): { name: string; items: string[] }[] {
     const groups: { name: string; items: string[] }[] = [];
@@ -122,13 +126,15 @@ export default function ProjectDetail({ project: p, back }: { project: Project; 
 
             {p.achievements.length > 0 && (
                 <section className={c.section} aria-labelledby="work-title">
-                    <div>
-                        <h2 id="work-title" className={c.sectionTitle}>한 일</h2>
-                        <p className={c.sectionNote}>{p.achievements.length}건</p>
-                    </div>
+                    <SectionAside
+                        titleId="work-title"
+                        title="한 일"
+                        note={`${p.achievements.length}건`}
+                        toc={p.achievements.map((a) => ({ id: workAnchor(a.id), label: a.title }))}
+                    />
                     <ol className={s.works}>
                         {p.achievements.map((a) => (
-                            <li key={a.id} className={s.work}>
+                            <li key={a.id} id={workAnchor(a.id)} className={`${s.work} ${c.anchor}`}>
                                 <header className={s.workHead}>
                                     <h3>{a.title}</h3>
                                     {a.period && <p>{a.period}</p>}
@@ -168,10 +174,12 @@ export default function ProjectDetail({ project: p, back }: { project: Project; 
 
             {troubles.length > 0 && (
                 <section className={c.section} aria-labelledby="trouble-title">
-                    <div>
-                        <h2 id="trouble-title" className={c.sectionTitle}>트러블슈팅</h2>
-                        <p className={c.sectionNote}>이 프로젝트에서 겪은 문제 {troubles.length}건</p>
-                    </div>
+                    <SectionAside
+                        titleId="trouble-title"
+                        title="트러블슈팅"
+                        note={`이 프로젝트에서 겪은 문제 ${troubles.length}건`}
+                        toc={troubles.map((t) => ({ id: troubleAnchor(t.id), label: t.title }))}
+                    />
                     <TroubleList items={troubles} />
                 </section>
             )}
