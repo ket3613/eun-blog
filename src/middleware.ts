@@ -4,16 +4,20 @@ import { verifyToken } from "@/lib/auth";
 
 export async function middleware(req: NextRequest) {
   const token = req.cookies.get("session")?.value;
-  if (!token) return NextResponse.redirect(new URL("/login", req.url));
+  const valid = token ? await verifyToken(token) : null;
 
-  const valid = await verifyToken(token);
+  // 이미 로그인한 상태로 로그인 화면에 오면 바로 프로젝트 관리로 보낸다
+  if (req.nextUrl.pathname === "/login") {
+    return valid ? NextResponse.redirect(new URL("/manage", req.url)) : NextResponse.next();
+  }
+
   if (!valid) return NextResponse.redirect(new URL("/login", req.url));
-
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
+    "/login",
     "/manage/:path*",
   ],
 };
