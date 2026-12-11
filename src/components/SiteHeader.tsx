@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import LoginModal from "@/components/LoginModal";
 import s from "@/styles/site.module.css";
 
@@ -16,7 +16,6 @@ const items = [
 
 export default function SiteHeader() {
     const pathname = usePathname();
-    const router = useRouter();
     const [showLogin, setShowLogin] = useState(false);
     const [loggedIn, setLoggedIn] = useState(false);
     const navRef = useRef<HTMLElement>(null);
@@ -98,6 +97,9 @@ export default function SiteHeader() {
                 <div className={s.admin}>
                     <Link
                         href="/manage"
+                        // 로그아웃 상태에서 미리 가져오면 /login 리다이렉트가 라우터 캐시에 남아
+                        // 로그인 직후에도 로그인 화면으로 돌아가므로 미리 가져오지 않는다
+                        prefetch={false}
                         onClick={handleManageClick}
                         aria-current={onManage ? "page" : undefined}
                         className={`${s.adminLink} ${onManage ? s.navActive : ""}`}
@@ -116,9 +118,8 @@ export default function SiteHeader() {
                 <LoginModal
                     onClose={() => setShowLogin(false)}
                     onSuccess={() => {
-                        setShowLogin(false);
-                        setLoggedIn(true);
-                        router.push("/manage");
+                        // 라우터 캐시를 거치지 않도록 전체 이동 (로그인 페이지와 같은 이유)
+                        window.location.assign("/manage");
                     }}
                 />
             )}
