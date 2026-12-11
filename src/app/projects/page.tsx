@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ProjectRows from "@/components/ProjectRows";
 import { getProjects } from "@/lib/backend";
 import type { Project } from "@/lib/dataType";
@@ -34,7 +35,8 @@ export default async function ProjectsPage() {
     }
 
     const work = groupByOrg(projects.filter((p) => p.kind === "WORK"));
-    const personal = projects.filter((p) => p.kind !== "WORK");
+    // 사이드 프로젝트(SIDE)는 /side-projects 메뉴에서 따로 보여 준다
+    const personal = projects.filter((p) => p.kind === "PERSONAL");
 
     return (
         <div className="page">
@@ -42,6 +44,7 @@ export default async function ProjectsPage() {
                 <h1 className={c.h1}>프로젝트</h1>
                 <p className={c.lead}>
                     회사에서 맡은 시스템과 개인 프로젝트입니다. 고객사와 시스템 이름은 일반화했습니다.
+                    직접 만들어 운영하는 프로젝트는 <Link className="text-link" href="/side-projects">사이드 프로젝트</Link>에 있습니다.
                 </p>
             </header>
 

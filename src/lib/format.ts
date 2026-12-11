@@ -42,6 +42,18 @@ export function yearMonth(date?: string | null): string {
     return date ? date.slice(0, 7) : "";
 }
 
+const STATUS_LABEL: Record<string, string> = {
+    IN_PROGRESS: "진행 중",
+    RUNNING: "운영 중",
+    DONE: "완료",
+    PAUSED: "중단",
+};
+
+/** 사이드 프로젝트 진행 상태 → 화면 문구. 모르는 값이면 null */
+export function statusLabel(status?: string | null): string | null {
+    return status ? STATUS_LABEL[status] ?? null : null;
+}
+
 export function safeHref(url?: string | null): string | null {
     if (!url) return null;
     try {

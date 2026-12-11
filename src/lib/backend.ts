@@ -68,6 +68,11 @@ export async function getProfile(userName: string): Promise<Profile> {
     };
 }
 
+/** 사이드 프로젝트 메뉴에 나오는 프로젝트 (kind = SIDE) */
+export async function getSideProjects(): Promise<Project[]> {
+    return (await getProjects()).filter((p) => p.kind === "SIDE");
+}
+
 export async function getProjects(): Promise<Project[]> {
     const data = await getData<Project[]>("/api/projects/getProjects");
     return Array.isArray(data) ? data.map(normalizeProject) : [];
@@ -85,6 +90,13 @@ export async function getTroubleshooting(): Promise<Troubleshooting[]> {
 
 export function getServerStats(): Promise<ServerStats> {
     return getData<ServerStats>("/api/server-stats");
+}
+
+/** 대표 이미지 주소 (브라우저가 공개 API 에서 바로 받는다). API 가 준 경로가 아니면 null */
+export function projectImageSrc(p: Pick<Project, "imageUrl">): string | null {
+    const path = p.imageUrl;
+    if (!path || !/^\/api\/projects\/\d+\/image\?v=[\w.-]+$/.test(path)) return null;
+    return `${API_BASE}${path}`;
 }
 
 export function projectPdfUrl(id: Project["id"]): string {

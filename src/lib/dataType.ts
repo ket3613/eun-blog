@@ -105,17 +105,21 @@ export type Troubleshooting = {
     lesson?: string | null;
 };
 
+/** 사이드 프로젝트 진행 상태 */
+export type ProjectStatus = "IN_PROGRESS" | "RUNNING" | "DONE" | "PAUSED";
+
 export type Project = {
     id: number | string;
     name: string;
-    kind?: "WORK" | "PERSONAL";
+    kind?: "WORK" | "PERSONAL" | "SIDE";
+    status?: ProjectStatus | null;
     org?: string | null;
     period?: string | null;
     year?: string | null;
     summary: string;
     description: string | null;
     myRole?: string | null;
-    image?: string | null;
+    imageUrl?: string | null; // 대표 이미지 (API 기준 상대 경로, 화면에서는 projectImageSrc 로 변환)
     url?: string | null;
     repoUrl?: string | null;
     featured?: boolean;
