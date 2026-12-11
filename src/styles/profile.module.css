@@ -140,15 +140,17 @@
   color: var(--muted);
 }
 
-/* 첫 진입 때 한 번: 이후 버전 줄이 위에서부터 차례로 들어온다 */
+/* 첫 진입 때 한 번: 이후 버전 줄의 초록 배경이 왼쪽에서부터 칠해진다.
+   글자는 처음부터 보이게 둬서, 애니메이션 도중에 빈 줄로 보이거나 캡처되지 않게 한다 */
 @media (prefers-reduced-motion: no-preference) {
   .diffAdd {
-    animation: addLine 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(0.35s + var(--i, 0) * 0.22s);
+    background: linear-gradient(var(--add-tint), var(--add-tint)) no-repeat 0 0 / 100% 100%;
+    animation: addLine 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.12s);
   }
   @keyframes addLine {
-    from { clip-path: inset(0 100% 0 0); opacity: 0.4; }
-    to   { clip-path: inset(0 0 0 0); opacity: 1; }
+    from { background-size: 0% 100%; }
+    to   { background-size: 100% 100%; }
   }
 }
 

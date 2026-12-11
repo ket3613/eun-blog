@@ -250,6 +250,8 @@
   border-radius: 12px;
   background: var(--surface);
   min-height: 96px;
+  /* 기술을 눌러 이 영역으로 스크롤할 때 상단 메뉴에 가리지 않고 아래에 여유를 둔다 */
+  scroll-margin: 128px 0 16px;
 }
 .detailHint { color: var(--muted); }
 .detailTitle {

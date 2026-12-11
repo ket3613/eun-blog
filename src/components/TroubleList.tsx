@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { Troubleshooting } from "@/lib/dataType";
 import { lines } from "@/lib/format";
+import c from "@/styles/page.module.css";
 import s from "@/styles/trouble.module.css";
+
+/** 목차(SectionAside)에서 가리키는 항목 id */
+export const troubleAnchor = (id: number) => `trouble-${id}`;
 
 function Step({ label, text, kind }: { label: string; text?: string | null; kind?: "fix" | "lesson" }) {
     const items = lines(text);
@@ -25,7 +29,7 @@ export default function TroubleList({ items, showProject = false }: { items: Tro
     return (
         <ul className={s.list}>
             {items.map((t) => (
-                <li key={t.id} className={s.item}>
+                <li key={t.id} id={troubleAnchor(t.id)} className={`${s.item} ${c.anchor}`}>
                     <h3 className={s.title}>{t.title}</h3>
                     {showProject && t.projectId != null && t.projectName && (
                         <p className={s.project}>

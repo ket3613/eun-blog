@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Lane, Project, Skill } from "@/lib/dataType";
 import { csv } from "@/lib/format";
 import s from "@/styles/stack.module.css";
@@ -10,10 +10,10 @@ import s from "@/styles/stack.module.css";
 export type StackProject = Pick<Project, "id" | "name" | "summary" | "kind"> & { period: string | null };
 
 const LANES: { key: Lane; title: string; desc: string; area: string }[] = [
-    { key: "FRONT", title: "Front", desc: "사용자가 보는 화면", area: s.front },
-    { key: "BACKEND", title: "Backend", desc: "API, 데이터, 외부 연동", area: s.backend },
+    { key: "FRONT", title: "프론트엔드", desc: "사용자가 보는 화면", area: s.front },
+    { key: "BACKEND", title: "백엔드", desc: "API, 데이터, 외부 연동", area: s.backend },
     { key: "INFRA", title: "인프라", desc: "빌드, 배포, 실행 환경", area: s.infra },
-    { key: "LOG", title: "Log · 모니터링", desc: "로그와 지표 수집, 대시보드", area: s.log },
+    { key: "LOG", title: "로그 · 모니터링", desc: "로그와 지표 수집, 대시보드", area: s.log },
 ];
 
 /** 로고가 없는 기술에 쓸 글자 아이콘. "EAI (SOAP)" → "EAI", "OAuth 2.0" → "OA" */
@@ -53,7 +53,19 @@ function Connector({ label, kind, className }: { label: string; kind: "request" 
 export default function StackMap({ skills, projectIndex }: { skills: Skill[]; projectIndex: Record<string, StackProject> }) {
     const [selected, setSelected] = useState<string | null>(null);
     const detailId = useId();
+    const detailRef = useRef<HTMLElement>(null);
     const current = skills.find((sk) => sk.skillName === selected) ?? null;
+
+    // 결과 영역은 지도 아래에 있어 누른 자리에서 보이지 않을 때가 많다(특히 모바일).
+    // 기술을 고르면 결과 영역이 화면 안에 들어오도록 필요한 만큼만 스크롤한다.
+    useEffect(() => {
+        const el = detailRef.current;
+        if (!selected || !el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top >= 0 && rect.bottom <= window.innerHeight) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }, [selected]);
 
     // 컴포넌트가 아니라 함수로 그린다 (렌더마다 새 컴포넌트가 되면 버튼이 다시 만들어져 포커스를 잃는다)
     function renderChip(sk: Skill) {
@@ -133,7 +145,7 @@ export default function StackMap({ skills, projectIndex }: { skills: Skill[]; pr
                 <Connector label="지표" kind="log" className={s.l3} />
             </div>
 
-            <section id={detailId} className={s.detail} aria-live="polite">
+            <section id={detailId} ref={detailRef} className={s.detail} aria-live="polite">
                 {current ? (
                     <>
                         <h2 className={s.detailTitle}>{current.skillName}</h2>

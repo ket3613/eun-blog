@@ -49,6 +49,44 @@
   color: var(--muted);
 }
 
+/* 섹션 왼쪽 열의 항목 목차 (SectionAside) */
+.aside {
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.toc {
+  margin-top: 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.toc ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+.toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.toc a:hover {
+  color: var(--brand-ink);
+  border-left-color: var(--brand);
+}
+
+/* 목차로 이동한 항목이 상단 메뉴에 가리지 않게 */
+.anchor { scroll-margin-top: 84px; }
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -89,4 +127,11 @@
     grid-template-columns: minmax(0, 1fr);
     padding: 32px 0;
   }
+  /* 좁은 화면에서는 목차를 섹션 맨 위에 펼쳐 둔다 */
+  .aside {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .anchor { scroll-margin-top: 128px; }
 }
