@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProjectRows from "@/components/ProjectRows";
-import { getProjects } from "@/lib/backend";
+import { getProjects } from "@/lib/server/data";
 import type { Project } from "@/lib/dataType";
 import c from "@/styles/page.module.css";
-
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
     title: "프로젝트",
@@ -25,6 +24,7 @@ function groupByOrg(projects: Project[]): { org: string; projects: Project[] }[]
 }
 
 export default async function ProjectsPage() {
+    await connection(); // 요청 때 렌더링 (CSP nonce). 데이터는 'use cache' 로 캐시된다
     let projects: Project[] = [];
     let failed = false;
     try {

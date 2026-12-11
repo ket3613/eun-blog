@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import TroubleList from "@/components/TroubleList";
-import { getTroubleshooting } from "@/lib/backend";
+import { getTroubleshooting } from "@/lib/server/data";
 import type { Troubleshooting } from "@/lib/dataType";
 import c from "@/styles/page.module.css";
-
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
     title: "트러블슈팅",
@@ -12,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function TroubleshootingPage() {
+    await connection(); // 요청 때 렌더링 (CSP nonce). 데이터는 'use cache' 로 캐시된다
     let items: Troubleshooting[] = [];
     let failed = false;
     try {

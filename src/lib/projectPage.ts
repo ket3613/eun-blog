@@ -1,6 +1,7 @@
 // 프로젝트 상세 페이지(/projects/[id], /side-projects/[id]) 공용 조회
 import { notFound } from "next/navigation";
-import { getProject, NotFoundError } from "@/lib/backend";
+import { NotFoundError } from "@/lib/backend";
+import { getProject } from "@/lib/server/data";
 import type { Project } from "@/lib/dataType";
 
 /** 숫자 id 만 허용 (경로 조작 방지). 아니면 null */

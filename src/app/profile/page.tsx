@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ProjectRows from "@/components/ProjectRows";
-import { getProfile, getProjects } from "@/lib/backend";
+import { getProfile, getProjects } from "@/lib/server/data";
 import type { Credential, Profile, Project, Skill } from "@/lib/dataType";
 import { duration, safeHref, safeMailto, totalCareer, yearMonth } from "@/lib/format";
 import s from "@/styles/profile.module.css";
 import c from "@/styles/page.module.css";
-
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
     title: "프로필",
@@ -30,6 +29,7 @@ function groupSkills(skills: Skill[]): { name: string; skills: Skill[] }[] {
 }
 
 export default async function ProfilePage() {
+    await connection(); // 요청 때 렌더링 (CSP nonce). 데이터는 'use cache' 로 캐시된다
     let profile: Profile;
     try {
         profile = await getProfile("강은택");

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiBase } from "@/lib/config";
-import { clearApiCache } from "@/lib/backend";
+import { revalidateTag } from "next/cache";
+import { PORTFOLIO_TAG } from "@/lib/server/data";
 import { getAdminToken, requireAuth } from "@/lib/adminAuth";
 
 export const unauthorized = () =>
@@ -36,8 +37,8 @@ export async function forwardToBackend(
     if (data === null) {
         return NextResponse.json({ success: false, error: "invalid backend response" }, { status: 502 });
     }
-    // 데이터가 바뀌었으면 조회 캐시를 비워 바로 반영되게 한다
-    if (res.ok && init.method !== "GET") clearApiCache();
+    // 데이터가 바뀌었으면 포트폴리오 캐시('use cache')를 바로 만료시켜 다음 요청부터 새 값을 받게 한다
+    if (res.ok && init.method !== "GET") revalidateTag(PORTFOLIO_TAG, { expire: 0 });
     return NextResponse.json(data, { status: res.status });
 }
 
