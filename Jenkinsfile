@@ -23,7 +23,7 @@ pipeline {
           # 환경변수 제대로 들어왔는지 확인 (디버깅용)
           echo "NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}"
 
-          docker build \
+          docker build --pull \
             --build-arg NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
             -t ${IMAGE} .
         '''
