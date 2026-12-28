@@ -1,7 +1,7 @@
 // Spring 백엔드(공개 API) 호출 공통 함수. 서버/클라이언트 양쪽에서 쓸 수 있는 것만 둔다.
 // 서버 컴포넌트가 쓰는 캐시된 조회 함수는 src/lib/server/data.ts ('use cache') 에 있다.
 import { API_BASE, apiBase } from "@/lib/config";
-import type { ApiResponse, Project, ServerStats } from "@/lib/dataType";
+import type { ApiResponse, Project, ProjectImage, ServerStats } from "@/lib/dataType";
 
 /** 백엔드가 404 를 돌려준 경우. 페이지에서 notFound() 로 바꿔 쓴다. */
 export class NotFoundError extends Error {}
@@ -20,7 +20,7 @@ export async function fetchData<T>(path: string): Promise<T> {
 }
 
 export function normalizeProject(p: Project): Project {
-    return { ...p, stack: p.stack ?? [], metrics: p.metrics ?? [], achievements: p.achievements ?? [] };
+    return { ...p, stack: p.stack ?? [], metrics: p.metrics ?? [], achievements: p.achievements ?? [], images: p.images ?? [] };
 }
 
 /** 서버 현황 (브라우저에서 30초마다 직접 조회, 캐시 없음) */
@@ -32,6 +32,13 @@ export function getServerStats(): Promise<ServerStats> {
 export function projectImageSrc(p: Pick<Project, "imageUrl">): string | null {
     const path = p.imageUrl;
     if (!path || !/^\/api\/projects\/\d+\/image\?v=[\w.-]+$/.test(path)) return null;
+    return `${API_BASE}${path}`;
+}
+
+/** 상세 페이지 화면 이미지 주소. API 가 준 경로가 아니면 null */
+export function galleryImageSrc(image: Pick<ProjectImage, "imageUrl">): string | null {
+    const path = image.imageUrl;
+    if (!path || !/^\/api\/projects\/\d+\/images\/\d+\?v=[\w.-]+$/.test(path)) return null;
     return `${API_BASE}${path}`;
 }
 

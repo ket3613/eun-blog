@@ -108,6 +108,13 @@ export type Troubleshooting = {
 /** 사이드 프로젝트 진행 상태 */
 export type ProjectStatus = "IN_PROGRESS" | "RUNNING" | "DONE" | "PAUSED";
 
+/** 프로젝트 상세의 화면 이미지 (화면에서는 galleryImageSrc 로 변환) */
+export type ProjectImage = {
+    id: number;
+    imageUrl: string | null;
+    caption: string | null;
+};
+
 export type Project = {
     id: number | string;
     name: string;
@@ -127,5 +134,6 @@ export type Project = {
     stack: Stack[];
     metrics: Metric[];
     achievements: Achievement[];
+    images: ProjectImage[];
     troubleshooting?: Troubleshooting[]; // 단건 조회에서만 포함
 };
