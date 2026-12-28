@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ProjectGallery from "@/components/ProjectGallery";
 import StatusBadge from "@/components/StatusBadge";
 import SectionAside from "@/components/SectionAside";
 import TroubleList, { troubleAnchor } from "@/components/TroubleList";
@@ -107,6 +108,8 @@ export default function ProjectDetail({ project: p, back }: { project: Project; 
                     )}
                 </div>
             </section>
+
+            <ProjectGallery project={p} />
 
             {p.stack.length > 0 && (
                 <section className={c.section} aria-labelledby="stack-title">

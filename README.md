@@ -88,11 +88,12 @@ src/
 │       ├── login/route.ts          # 로그인 → JWT 쿠키 발급
 │       ├── logout/route.ts         # 로그아웃
 │       ├── session/route.ts        # 로그인 상태 확인
-│       └── manage/projects/        # 관리자용 백엔드 프록시 (생성·수정·삭제·PDF)
+│       └── manage/projects/        # 관리자용 백엔드 프록시 (생성·수정·삭제·PDF·이미지)
 ├── components/
 │   ├── SiteHeader.tsx              # 상단 메뉴, 로그인/로그아웃
 │   ├── SiteFooter.tsx              # 하단 영역
 │   ├── ProjectRows.tsx             # 프로젝트 한 줄 목록 (프로필·프로젝트 공용)
+│   ├── ProjectGallery.tsx          # 프로젝트 상세의 화면 이미지 목록
 │   ├── StackMap.tsx                # 기술 지도 칸·선·선택 (클라이언트 컴포넌트)
 │   ├── TroubleList.tsx             # 트러블슈팅 목록 (트러블슈팅·프로젝트 상세 공용)
 │   ├── LoginModal.tsx / LoginForm.tsx
@@ -124,11 +125,13 @@ src/
 | GET | `/api/troubleshooting` | Next.js 서버 | 트러블슈팅 전체 |
 | GET | `/api/projects/{id}/pdf` | 브라우저 | 첨부 PDF 다운로드 |
 | GET | `/api/projects/{id}/image?v=...` | 브라우저 | 사이드 프로젝트 대표 이미지 (CSP `img-src` 에 API 주소 포함) |
+| GET | `/api/projects/{id}/images/{imageId}?v=...` | 브라우저 | 상세 페이지 화면 이미지 |
 | POST | `/api/projects` | Next.js 서버 (관리자) | 프로젝트 생성 |
 | PUT | `/api/projects/{id}` | Next.js 서버 (관리자) | 프로젝트 수정 |
 | DELETE | `/api/projects/{id}` | Next.js 서버 (관리자) | 프로젝트 삭제 |
 | POST | `/api/projects/{id}/pdf` | Next.js 서버 (관리자) | PDF 업로드 |
 | POST, DELETE | `/api/projects/{id}/image` | Next.js 서버 (관리자) | 대표 이미지 업로드(PNG·JPEG·WebP, 5MB)·삭제 |
+| POST, DELETE | `/api/projects/{id}/images`, `/images/{imageId}` | Next.js 서버 (관리자) | 상세 페이지 화면 이미지 추가(설명 포함, 12장까지)·삭제 |
 | GET | `/api/server-stats` | 브라우저 | 서버 상태 |
 
 응답은 모두 `{ success: boolean, data: T, error: string }` 형식입니다.

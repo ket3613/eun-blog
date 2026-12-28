@@ -84,6 +84,11 @@ export function parseProjectInput(raw: unknown): ProjectInput {
     };
 }
 
+/** 화면 이미지 설명 (선택) */
+export function parseCaption(v: unknown): string {
+    return str(v, 200, "caption");
+}
+
 /** 요청 본문을 크기 제한과 함께 JSON 으로 읽는다. */
 export async function readJson(req: Request): Promise<unknown> {
     const text = await req.text();

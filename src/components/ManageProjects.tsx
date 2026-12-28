@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { projectImageSrc } from "@/lib/backend";
-import type { Project } from "@/lib/dataType";
+import { galleryImageSrc, projectImageSrc } from "@/lib/backend";
+import type { Project, ProjectImage } from "@/lib/dataType";
 import { statusLabel } from "@/lib/format";
 import s from "@/styles/manage.module.css";
 
@@ -21,6 +21,10 @@ const KIND_OPTIONS: { value: Kind; label: string }[] = [
 const KIND_LABEL: Record<string, string> = Object.fromEntries(KIND_OPTIONS.map((k) => [k.value, k.label]));
 const STATUS_VALUES = ["IN_PROGRESS", "RUNNING", "DONE", "PAUSED"] as const;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_SHOTS = 12; // 화면 이미지 최대 장수 (API 서버와 같은 값)
+
+/** 새로 고른 화면 이미지 (아직 올리지 않음) */
+type NewShot = { key: string; file: File; caption: string };
 
 const EMPTY_FORM = {
     name: "",
@@ -66,6 +70,10 @@ export default function ManageProjects({ initialProjects }: Props) {
     const [removeImage, setRemoveImage] = useState(false);
     // 수정 중인 프로젝트의 현재 대표 이미지 (미리보기)
     const [currentImage, setCurrentImage] = useState<string | null>(null);
+    // 상세 페이지 화면 이미지: 저장된 것, 그중 지울 것, 새로 올릴 것
+    const [shots, setShots] = useState<ProjectImage[]>([]);
+    const [removedShots, setRemovedShots] = useState<number[]>([]);
+    const [newShots, setNewShots] = useState<NewShot[]>([]);
     const [fileKey, setFileKey] = useState(0); // 파일 입력칸 초기화용
 
     function resetForm() {
@@ -75,6 +83,9 @@ export default function ManageProjects({ initialProjects }: Props) {
         setImageFile(null);
         setRemoveImage(false);
         setCurrentImage(null);
+        setShots([]);
+        setRemovedShots([]);
+        setNewShots([]);
         setFileKey((k) => k + 1);
     }
 
@@ -97,8 +108,39 @@ export default function ManageProjects({ initialProjects }: Props) {
         setImageFile(null);
         setRemoveImage(false);
         setCurrentImage(projectImageSrc(p));
+        setShots(p.images);
+        setRemovedShots([]);
+        setNewShots([]);
         setFileKey((k) => k + 1);
         window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function addShots(files: File[]) {
+        const tooBig = files.filter((f) => f.size > MAX_IMAGE_BYTES);
+        const ok = files.filter((f) => f.size <= MAX_IMAGE_BYTES);
+        const room = MAX_SHOTS - (shots.length - removedShots.length) - newShots.length;
+        if (tooBig.length > 0) setMsg(`5MB가 넘어 뺐습니다: ${tooBig.map((f) => f.name).join(", ")}`);
+        else if (ok.length > room) setMsg(`화면 이미지는 ${MAX_SHOTS}장까지 올릴 수 있어 나머지는 뺐습니다.`);
+        setNewShots([...newShots, ...ok.slice(0, Math.max(room, 0)).map((file) => ({ key: crypto.randomUUID(), file, caption: "" }))]);
+    }
+
+    /** 지우기로 한 이미지를 먼저 지우고 새 이미지를 순서대로 올린다. 끝난 것은 바로 빼서 다시 저장해도 겹치지 않게 한다 */
+    async function saveShots(projectId: number | string) {
+        for (const id of removedShots) {
+            const res = await fetch(`/api/manage/projects/${projectId}/images/${id}`, { method: "DELETE" });
+            if (!res.ok && res.status !== 404) throw new Error(`화면 이미지 삭제 실패 (${res.status})`);
+            setShots((prev) => prev.filter((x) => x.id !== id));
+            setRemovedShots((prev) => prev.filter((x) => x !== id));
+        }
+        for (const shot of newShots) {
+            const fd = new FormData();
+            fd.append("file", shot.file);
+            fd.append("caption", shot.caption);
+            const res = await fetch(`/api/manage/projects/${projectId}/images`, { method: "POST", body: fd });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(`화면 이미지 업로드 실패: ${shot.file.name} (${res.status})${json?.error ? `: ${json.error}` : ""}`);
+            setNewShots((prev) => prev.filter((x) => x.key !== shot.key));
+        }
     }
 
     async function handleSubmit(e: React.FormEvent) {
@@ -135,6 +177,8 @@ export default function ManageProjects({ initialProjects }: Props) {
 
             // 신규 등록 시 반환된 id, 수정이면 기존 id
             const projectId = editingId ?? json.data;
+            // 등록 뒤 파일 업로드가 실패해도 다시 저장할 때 새 프로젝트가 또 생기지 않게 수정 상태로 바꾼다
+            if (editingId == null && projectId != null) setEditingId(projectId);
 
             // PDF가 선택되었으면 업로드
             if (pdfFile && projectId != null) {
@@ -163,6 +207,7 @@ export default function ManageProjects({ initialProjects }: Props) {
                 const del = await fetch(`/api/manage/projects/${projectId}/image`, { method: "DELETE" });
                 if (!del.ok) throw new Error(`이미지 삭제 실패 (${del.status})`);
             }
+            if (projectId != null) await saveShots(projectId);
 
             setMsg(editingId ? "수정되었습니다." : "등록되었습니다.");
             resetForm();
@@ -196,7 +241,7 @@ export default function ManageProjects({ initialProjects }: Props) {
             <header className={s.head}>
                 <h1 className={s.title}>프로젝트 관리</h1>
                 <p className={s.sub}>
-                    프로젝트의 기본 정보와 기술 스택을 등록·수정·삭제하고 대표 이미지와 PDF를 첨부합니다.
+                    프로젝트의 기본 정보와 기술 스택을 등록·수정·삭제하고 대표 이미지, 화면 이미지, PDF를 첨부합니다.
                     구분을 사이드 프로젝트로 두면 사이드 프로젝트 메뉴에 카드로 나옵니다.
                     한 일, 수치, 트러블슈팅은 DB에서 직접 관리합니다.
                 </p>
@@ -294,6 +339,66 @@ export default function ManageProjects({ initialProjects }: Props) {
                             현재 이미지 삭제
                         </label>
                     )}
+                </div>
+
+                <div className={s.field}>
+                    <label htmlFor="project-shots">화면 이미지 (상세 페이지에 여러 장, 각 5MB, 최대 {MAX_SHOTS}장)</label>
+                    {(shots.length > 0 || newShots.length > 0) && (
+                        <ul className={s.shots}>
+                            {shots.map((shot) => {
+                                const removed = removedShots.includes(shot.id);
+                                const name = shot.caption || "설명 없음";
+                                return (
+                                    <li key={shot.id}>
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img className={s.imagePreview} src={galleryImageSrc(shot) ?? undefined} alt="" />
+                                        <span className={removed ? s.removed : undefined}>{name}</span>
+                                        <label className={s.check}>
+                                            <input
+                                                type="checkbox"
+                                                checked={removed}
+                                                onChange={(e) => setRemovedShots(e.target.checked
+                                                    ? [...removedShots, shot.id]
+                                                    : removedShots.filter((x) => x !== shot.id))}
+                                            />
+                                            삭제<span className="sr-only">: {name}</span>
+                                        </label>
+                                    </li>
+                                );
+                            })}
+                            {newShots.map((shot) => (
+                                <li key={shot.key}>
+                                    <span className={s.shotName}>{shot.file.name}</span>
+                                    <input
+                                        value={shot.caption}
+                                        maxLength={200}
+                                        placeholder="이미지 설명"
+                                        aria-label={`${shot.file.name} 설명`}
+                                        onChange={(e) => setNewShots(newShots.map((x) => x.key === shot.key ? { ...x, caption: e.target.value } : x))}
+                                    />
+                                    <button
+                                        type="button"
+                                        className={s.btn}
+                                        aria-label={`${shot.file.name} 빼기`}
+                                        onClick={() => setNewShots(newShots.filter((x) => x.key !== shot.key))}
+                                    >
+                                        빼기
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <input
+                        id="project-shots"
+                        type="file"
+                        multiple
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(e) => {
+                            addShots(Array.from(e.target.files ?? []));
+                            e.target.value = ""; // 같은 파일을 다시 고를 수 있게
+                        }}
+                    />
+                    <small className={s.hint}>올린 순서대로 보입니다. 설명은 이미지 아래에 나옵니다.</small>
                 </div>
 
                 <label className={s.field}>
